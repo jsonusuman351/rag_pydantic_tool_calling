@@ -5,9 +5,9 @@ from pydantic import BaseModel,Field
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
+#from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.vectorstores import InMemoryVectorStore
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_google_genai import ChatGoogleGenerativeAI,GoogleGenerativeAIEmbeddings
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough,RunnableParallel
@@ -37,7 +37,7 @@ docs=loader.load()
 
 splitter=RecursiveCharacterTextSplitter(chunk_size=500,chunk_overlap=50)
 chunks=splitter.split_documents(docs)
-embeddings=HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+embeddings=GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
 
 vectorstore=InMemoryVectorStore.from_documents(chunks,embedding=embeddings)
 
@@ -71,6 +71,10 @@ rag_chain={
 
 
 #end point resgiter
+
+@app.get("/")
+def home():
+    return {"status":"online","message":"rag pipeline is working"}
 
 @app.post("/ask",response_model=AnswerResponse)
 def ask_question(req:QueryRequest):
